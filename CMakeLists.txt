@@ -65,13 +65,20 @@ if (DOXYGEN_FOUND)
 endif()
 
 set(MODULE_DOX_INPUT ${CMAKE_SOURCE_DIR}/src/main.cpp ${QPP_DOX} ${QORE_DOX_SRC})
-string(REPLACE ";" " " MODULE_DOX_INPUT "${MODULE_DOX_INPUT}")
 
 qore_external_binary_module(${module_name} "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}" ${LIBMAGIC_LIBRARY} ${_XTRA_LIBS})
 
 if (DOXYGEN_FOUND)
     add_custom_target(QORE_MOD_DOX_FILES DEPENDS ${QORE_DOX_SRC})
-    add_dependencies(docs-module QORE_MOD_DOX_FILES)
+    add_custom_target(MAGIC_CHECK_DOX_INPUTS
+        COMMAND ${CMAKE_COMMAND}
+            "-DDOX_INPUTS=${MODULE_DOX_INPUT}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/CheckDoxInputs.cmake"
+        COMMENT "Verifying Doxygen input files"
+        VERBATIM
+    )
+    add_dependencies(MAGIC_CHECK_DOX_INPUTS ${module_name} QORE_MOD_DOX_FILES)
+    add_dependencies(docs-module QORE_MOD_DOX_FILES MAGIC_CHECK_DOX_INPUTS)
 endif()
 
 qore_dist("${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
